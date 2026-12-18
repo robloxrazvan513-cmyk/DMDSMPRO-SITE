@@ -7,7 +7,7 @@ const check=r=>{if(r.error)throw r.error;return r.data};
 const field=(p,label,value='')=>{el('label',label,p);const i=el('textarea','',p);i.value=value;return i};
 const link=(p,label,url)=>{try{const u=new URL(url);if(u.protocol!=='https:')return;const a=el('a',label,p);a.href=u.href;a.rel='noopener noreferrer'}catch{}};
 async function load(){
-const user=check(await db.auth.getUser())?.user;
+const session=check(await db.auth.getSession())?.session; const user=session?check(await db.auth.getUser())?.user:null;
 const profile=user?check(await db.from('profiles').select('role,active,display_name').eq('id',user.id).maybeSingle()):null;
 const admin=profile?.active&&['founder','cofounder','manager','administrator'].includes(profile.role);
 $('account').replaceChildren();if(user){el('span',profile?.display_name||user.email,$('account'));button($('account'),'Ieșire',async()=>{check(await db.auth.signOut());location.reload()})}else button($('account'),'Conectare Google',async()=>check(await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}})));
