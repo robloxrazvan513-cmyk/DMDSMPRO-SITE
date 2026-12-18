@@ -13,6 +13,8 @@ const admin=profile?.active&&['founder','cofounder','manager','administrator'].i
 $('account').replaceChildren();if(user){el('span',profile?.display_name||user.email,$('account'));button($('account'),'Ieșire',async()=>{check(await db.auth.signOut());location.reload()})}else button($('account'),'Conectare Google',async()=>check(await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}})));
 const data=await Promise.all([db.from('announcements').select('*').order('created_at',{ascending:false}),db.from('site_rules').select('*').eq('id',1).maybeSingle(),db.from('site_settings').select('*').eq('id',1).maybeSingle(),db.from('contests').select('*'),db.from('contest_entries').select('*')]);
 const [news,rules,settings,contests,entries]=data.map(check);
+const list=$('notificationList');list.replaceChildren();for(const n of news.filter(n=>n.published))el('p',n.title,list);
+const latest=news.find(n=>n.published);if(latest){const previous=localStorage.getItem('latestAnnouncement');if(previous&&previous!==String(latest.id)&&localStorage.getItem('alerts')==='on'&&'Notification' in window&&Notification.permission==='granted'){try{new Notification(latest.title,{body:latest.content})}catch{}}localStorage.setItem('latestAnnouncement',String(latest.id))}
 const a=$('announcements');a.replaceChildren();for(const n of news){if(!n.published&&!admin)continue;el('h3',n.title,a);el('p',n.content,a);if(admin){button(a,'Modifică',()=>edit(n));button(a,'Șterge',async()=>{if(confirm('Ștergi anunțul?')){check(await db.from('announcements').delete().eq('id',n.id));await load()}})}}
 const r=$('rules');r.replaceChildren();for(const item of rules?.items||[])el('p',typeof item==='string'?item:JSON.stringify(item),r);
 $('ip').textContent=settings?.ip||'Neconfigurat';$('discord').replaceChildren();link($('discord'),'Intră pe Discord',settings?.discord);$('shop').replaceChildren();link($('shop'),'Deschide magazinul',settings?.store);link($('shop'),'Donații',settings?.donate);
@@ -27,3 +29,5 @@ const fields={};for(const k of ['ip','discord','store','donate','vote','logo'])f
 button(p,'Salvează setări',async()=>{check(await db.from('site_settings').upsert({id:1,...Object.fromEntries(Object.entries(fields).map(([k,i])=>[k,i.value]))}));await load()});
 }
 load().catch(e=>{$('status').textContent=e.message});
+
+setInterval(async()=>{if(!$('admin').hidden)return;try{const rows=check(await db.from('announcements').select('*').order('created_at',{ascending:false}));const latest=rows.find(n=>n.published);if(latest&&String(latest.id)!==localStorage.getItem('latestAnnouncement'))await load()}catch{}},30000);
