@@ -22,6 +22,15 @@ Ai nevoie de Node.js 20+ și PostgreSQL.
 5. Rulează: `npm install`
 6. Rulează: `npm start`
 
+## Autentificare Google pentru administrator
+1. În Google Cloud Console creează un OAuth Client ID de tip Web application.
+2. La Authorized redirect URIs adaugă exact valoarea din `GOOGLE_CALLBACK_URL` (în producție folosește domeniul HTTPS al backendului).
+3. Completează `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` și `GOOGLE_CALLBACK_URL` în `server/.env`.
+4. În `ADMIN_GOOGLE_EMAILS` păstrează doar adresa Google autorizată. Configurația inițială din exemplu este `Andreiion1234e@gmail.com`; schimb-o dacă vrei alt cont.
+5. În panoul `/promovare/admin.html` apasă „Continuă cu Google (Administrator)”. Google verifică adresa de email, iar serverul acordă acces numai adreselor din lista administratorilor.
+
+Autentificarea Google este pentru accesul de administrator. Utilizatorii care publică servere folosesc în continuare autentificarea Discord.
+
 ## Discord Developer Portal
 1. Creează o aplicație Discord și adaugă un Bot.
 2. La OAuth2 > Redirects adaugă exact valoarea din `DISCORD_CALLBACK_URL`.
